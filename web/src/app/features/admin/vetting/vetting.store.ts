@@ -54,6 +54,35 @@ export class VettingStore {
     if (error) throw error;
   }
 
+  /**
+   * Takes a photo off an application (never its last one), then deletes its files. If deleting
+   * fails, the files stay for the planned clean-up: nobody but admins can see a photo the profile
+   * no longer lists (see docs/photos.md).
+   */
+  async removePhoto(id: string, photoId: string): Promise<void> {
+    const { error } = await this.supabase.client.rpc('admin_remove_photo', {
+      p_id: id,
+      p_photo_id: photoId,
+    });
+    if (error) throw error;
+    const application = this.applications()?.find((each) => each.id === id);
+    if (!application) return;
+    const photos = application.photos.filter((each) => each !== photoId);
+    if (photos[0] !== application.photos[0]) {
+      // The main photo went: the grid's tile needs the new one's thumbnail.
+      const [url] = await this.photos
+        .signedUrls([{ ownerId: id, photoId: photos[0] }], 'thumb')
+        .catch(() => [null]);
+      this.thumbs.update((thumbs) => new Map(thumbs).set(id, url));
+    }
+    this.applications.update(
+      (list) => list?.map((each) => (each.id === id ? { ...each, photos } : each)) ?? null,
+    );
+    await this.photos.removeFiles({ ownerId: id, photoId }).catch((error: unknown) => {
+      console.warn('Could not delete a removed photo', error);
+    });
+  }
+
   /** Takes an approved application off the list. */
   remove(id: string) {
     this.applications.update(

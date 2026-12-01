@@ -17,7 +17,7 @@ export interface PhotoRef {
 /**
  * Photos in the private `photos` bucket, at `<user id>/<photo id>/full.jpg` and `thumb.jpg`.
  * A photo is identified by its owner and id alone; the paths are derived (see docs/photos.md).
- * Uploading and removing work on the signed-in user's own photos only.
+ * Uploading and `remove()` work on the signed-in user's own photos only.
  */
 @Injectable({ providedIn: 'root' })
 export class PhotoStorageService {
@@ -44,8 +44,18 @@ export class PhotoStorageService {
   }
 
   async remove(id: string): Promise<void> {
-    const paths = this.ownPaths(id);
-    const { error } = await this.bucket.remove([paths.full, paths.thumb]);
+    await this.removeFiles({ ownerId: this.userId(), photoId: id });
+  }
+
+  /**
+   * Deletes both versions of anyone's photo, as far as the storage policies allow: an admin may
+   * delete a photo that no profile lists any more (see docs/photos.md).
+   */
+  async removeFiles({ ownerId, photoId }: PhotoRef): Promise<void> {
+    const { error } = await this.bucket.remove([
+      path(ownerId, photoId, 'full'),
+      path(ownerId, photoId, 'thumb'),
+    ]);
     if (error) throw error;
   }
 

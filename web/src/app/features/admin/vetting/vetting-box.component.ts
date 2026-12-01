@@ -27,7 +27,10 @@ export function vettingAnswers(answers: Record<string, string>): { label: string
   return [...asked, ...other];
 }
 
-/** What only the admin sees of an application, and the Approve button. */
+/**
+ * What only the admin sees of an application, its photos with a Remove button each (for one that
+ * breaks the photo guideline; never the last), and the Approve button.
+ */
 @Component({
   selector: 'app-vetting-box',
   standalone: true,
@@ -37,9 +40,13 @@ export function vettingAnswers(answers: Record<string, string>): { label: string
 })
 export class VettingBoxComponent {
   readonly application = input.required<Application>();
+  /** The profile's photo URLs, in order; null (or missing, while signing) shows a placeholder. */
+  readonly photoUrls = input<(string | null)[]>([]);
   readonly busy = input(false);
   readonly failed = input(false);
+  readonly removeFailed = input(false);
   readonly approve = output<void>();
+  readonly removePhoto = output<string>();
 
   readonly answers = computed(() => vettingAnswers(this.application().vetting_answers));
   readonly inviteCode = computed(() => this.application().vetting_answers[INVITE_CODE_KEY]);
