@@ -9,7 +9,7 @@
 
   @if (store.profile(); as profile) {
     <h2 class="kt-label">Photos</h2>
-    <p class="hint">Drag to reorder. The first one is your main photo.</p>
+    <p class="hint">Drag and drop to reorder.</p>
     <app-photo-grid
       [photos]="profile.photos"
       [remove]="removePhoto"
@@ -18,6 +18,7 @@
       (added)="addPhoto($event)"
       (reordered)="savePhotos($event)"
     />
+    <app-photo-guideline class="kt-fine-print" />
 
     @for (group of groups(); track group.title) {
       <h2 class="kt-label">{{ group.title }}</h2>

@@ -3,13 +3,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { PhotoStorageService } from '../../../core/photo-storage.service';
 import { ProfileService } from '../../../core/profile.service';
 import { PhotoGridComponent } from '../../../shared/profile-edit/photo-grid/photo-grid.component';
+import { PhotoGuidelineComponent } from '../../../shared/profile-edit/photo-guideline/photo-guideline.component';
 import { OnboardingDraftStore, STEPS_SHOWN, toNewProfile } from '../onboarding-draft.store';
 
 /** Onboarding step 3, the last of the form: add and crop up to six photos, then submit. */
 @Component({
   selector: 'app-photos-step',
   standalone: true,
-  imports: [MatButtonModule, PhotoGridComponent],
+  imports: [MatButtonModule, PhotoGridComponent, PhotoGuidelineComponent],
   templateUrl: './photos-step.component.html',
   styleUrl: './photos-step.component.scss',
 })

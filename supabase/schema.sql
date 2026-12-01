@@ -117,6 +117,27 @@ $$;
 ALTER FUNCTION "public"."admin_list_applications"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."admin_remove_photo"("p_id" "uuid", "p_photo_id" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public'
+    AS $$
+begin
+  perform public.require_admin();
+  update public.profiles
+  set photos = array_remove(photos, p_photo_id)
+  where id = p_id
+    and p_photo_id = any (photos)
+    and cardinality(photos) > 1;
+  if not found then
+    raise exception 'There is no profile with this photo, or it is their only photo.';
+  end if;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."admin_remove_photo"("p_id" "uuid", "p_photo_id" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."can_message"("p_status" "public"."profile_status") RETURNS boolean
     LANGUAGE "sql" IMMUTABLE
     SET "search_path" TO 'public'
@@ -462,6 +483,21 @@ $$;
 
 
 ALTER FUNCTION "public"."is_hidden_by_gender"("p_profile" "public"."profiles", "p_viewer_gender" "text"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."is_listed_photo"("p_name" "text") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'public'
+    AS $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id::text = (storage.foldername(p_name))[1]
+      and (storage.foldername(p_name))[2] = any (p.photos::text[])
+  );
+$$;
+
+
+ALTER FUNCTION "public"."is_listed_photo"("p_name" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."is_member_photo"("p_name" "text") RETURNS boolean
@@ -1381,6 +1417,11 @@ GRANT ALL ON FUNCTION "public"."admin_list_applications"() TO "authenticated";
 
 
 
+REVOKE ALL ON FUNCTION "public"."admin_remove_photo"("p_id" "uuid", "p_photo_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."admin_remove_photo"("p_id" "uuid", "p_photo_id" "uuid") TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."can_message"("p_status" "public"."profile_status") FROM PUBLIC;
 
 
@@ -1444,6 +1485,11 @@ GRANT ALL ON TABLE "public"."profiles" TO "service_role";
 
 
 REVOKE ALL ON FUNCTION "public"."is_hidden_by_gender"("p_profile" "public"."profiles", "p_viewer_gender" "text"[]) FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."is_listed_photo"("p_name" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."is_listed_photo"("p_name" "text") TO "authenticated";
 
 
 

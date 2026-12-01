@@ -37,6 +37,8 @@ export class VettingProfileComponent {
   });
   readonly approving = signal(false);
   readonly approveFailed = signal(false);
+  readonly removingPhoto = signal(false);
+  readonly removePhotoFailed = signal(false);
 
   constructor() {
     // Set during the navigation (not in an effect), so the tile gives up the morph's name
@@ -62,5 +64,25 @@ export class VettingProfileComponent {
     // Back to the grid first, so the photo morphs back into its tile, then the tile goes.
     await this.view()?.close();
     setTimeout(() => this.store.remove(application.id), CLOSE_ANIMATION_MS);
+  }
+
+  async removePhoto(photoId: string) {
+    const application = this.application();
+    if (!application) return;
+    const number = application.photos.indexOf(photoId) + 1;
+    if (
+      !confirm(`Remove photo ${number} from ${application.name}'s profile? It's deleted for good.`)
+    ) {
+      return;
+    }
+    this.removingPhoto.set(true);
+    this.removePhotoFailed.set(false);
+    try {
+      await this.store.removePhoto(application.id, photoId);
+    } catch {
+      this.removePhotoFailed.set(true);
+    } finally {
+      this.removingPhoto.set(false);
+    }
   }
 }

@@ -2,6 +2,12 @@
   display: block;
 }
 
+// The photo guideline (`app-photo-guideline`) is bold, so it needs more room under the title than
+// a plain subtitle.
+.kt-step-subtitle {
+  margin-top: 12px;
+}
+
 .error {
   margin: 24px 0 0;
   font-size: 14px;

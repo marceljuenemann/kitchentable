@@ -37,6 +37,35 @@
     }
   </dl>
 
+  <h3>Photos</h3>
+  <ul class="photos">
+    @for (photoId of application().photos; track photoId; let index = $index) {
+      <li>
+        @if (photoUrls()[index]; as url) {
+          <img [src]="url" [alt]="'Photo ' + (index + 1)" />
+        } @else {
+          <span class="placeholder"></span>
+        }
+        <button
+          mat-stroked-button
+          type="button"
+          [attr.aria-label]="'Remove photo ' + (index + 1)"
+          [disabled]="busy() || application().photos.length === 1"
+          (click)="removePhoto.emit(photoId)"
+        >
+          Remove
+        </button>
+      </li>
+    }
+  </ul>
+  <p class="hint photos-hint">
+    For a photo that breaks the photo guideline. It's deleted for good, so email them to say why.
+    The last photo can't be removed.
+  </p>
+  @if (removeFailed()) {
+    <p class="error" role="alert">Something went wrong removing the photo. Please try again.</p>
+  }
+
   <button mat-flat-button type="button" [disabled]="busy()" (click)="approve.emit()">
     Approve {{ application().name }}
   </button>

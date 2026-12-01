@@ -6,9 +6,12 @@
   >
     <app-vetting-box
       [application]="application"
-      [busy]="approving()"
+      [photoUrls]="photoUrls()"
+      [busy]="approving() || removingPhoto()"
       [failed]="approveFailed()"
+      [removeFailed]="removePhotoFailed()"
       (approve)="approve()"
+      (removePhoto)="removePhoto($event)"
     />
   </app-profile-view>
 } @else if (application() === null) {

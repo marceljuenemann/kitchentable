@@ -6,6 +6,7 @@ import { Application, VettingStore } from './vetting.store';
 describe('VettingStore', () => {
   let rpc: jasmine.Spy;
   let signedUrls: jasmine.Spy;
+  let removeFiles: jasmine.Spy;
   let store: VettingStore;
 
   const application = (id: string, photos: string[]) =>
@@ -14,11 +15,12 @@ describe('VettingStore', () => {
   beforeEach(() => {
     rpc = jasmine.createSpy('rpc').and.resolveTo({ data: [], error: null });
     signedUrls = jasmine.createSpy('signedUrls').and.resolveTo([]);
+    removeFiles = jasmine.createSpy('removeFiles').and.resolveTo();
     TestBed.configureTestingModule({
       providers: [
         VettingStore,
         { provide: SupabaseService, useValue: { client: { rpc } } },
-        { provide: PhotoStorageService, useValue: { signedUrls } },
+        { provide: PhotoStorageService, useValue: { signedUrls, removeFiles } },
       ],
     });
     store = TestBed.inject(VettingStore);
@@ -79,6 +81,61 @@ describe('VettingStore', () => {
     rpc.and.resolveTo({ data: null, error });
 
     await expectAsync(store.approve('ivy')).toBeRejectedWith(error);
+  });
+
+  describe('removePhoto', () => {
+    beforeEach(async () => {
+      rpc.and.resolveTo({ data: [application('ivy', ['photo-1', 'photo-2'])], error: null });
+      signedUrls.and.resolveTo(['https://signed/photo-1']);
+      await store.load();
+      rpc.calls.reset();
+      signedUrls.calls.reset();
+      rpc.and.resolveTo({ data: null, error: null });
+    });
+
+    it('takes the photo off in the database, then deletes its files', async () => {
+      await store.removePhoto('ivy', 'photo-2');
+
+      expect(rpc).toHaveBeenCalledOnceWith('admin_remove_photo', {
+        p_id: 'ivy',
+        p_photo_id: 'photo-2',
+      });
+      expect(store.applications()?.[0].photos).toEqual(['photo-1']);
+      expect(removeFiles).toHaveBeenCalledOnceWith({ ownerId: 'ivy', photoId: 'photo-2' });
+      expect(signedUrls).not.toHaveBeenCalled();
+    });
+
+    it('gives the tile the new main photo when the main one goes', async () => {
+      signedUrls.and.resolveTo(['https://signed/photo-2']);
+
+      await store.removePhoto('ivy', 'photo-1');
+
+      expect(signedUrls).toHaveBeenCalledOnceWith(
+        [{ ownerId: 'ivy', photoId: 'photo-2' }],
+        'thumb',
+      );
+      expect(store.thumbs().get('ivy')).toBe('https://signed/photo-2');
+      expect(store.applications()?.[0].photos).toEqual(['photo-2']);
+    });
+
+    it('keeps the photo if the database refuses', async () => {
+      const error = { message: 'There is no application waiting for review with this photo.' };
+      rpc.and.resolveTo({ data: null, error });
+
+      await expectAsync(store.removePhoto('ivy', 'photo-2')).toBeRejectedWith(error);
+
+      expect(store.applications()?.[0].photos).toEqual(['photo-1', 'photo-2']);
+      expect(removeFiles).not.toHaveBeenCalled();
+    });
+
+    it('still succeeds if the files cannot be deleted', async () => {
+      removeFiles.and.rejectWith(new Error('offline'));
+      spyOn(console, 'warn');
+
+      await store.removePhoto('ivy', 'photo-2');
+
+      expect(store.applications()?.[0].photos).toEqual(['photo-1']);
+    });
   });
 
   it('takes an application off the list', async () => {
