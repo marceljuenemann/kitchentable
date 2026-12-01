@@ -36,6 +36,7 @@ import {
   OptionSheetData,
 } from '../../../shared/profile-edit/option-sheet/option-sheet.component';
 import { PhotoGridComponent } from '../../../shared/profile-edit/photo-grid/photo-grid.component';
+import { PhotoGuidelineComponent } from '../../../shared/profile-edit/photo-guideline/photo-guideline.component';
 import {
   TextSheetComponent,
   TextSheetData,
@@ -103,6 +104,7 @@ const LOOKING_FOR_SHEET: Omit<OptionSheetData, 'selected'> = {
     MatCardModule,
     MatIconModule,
     PhotoGridComponent,
+    PhotoGuidelineComponent,
     RouterLink,
     RouterOutlet,
   ],

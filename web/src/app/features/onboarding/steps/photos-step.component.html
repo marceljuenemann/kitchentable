@@ -1,6 +1,6 @@
 <p class="kt-step-eyebrow">Step 3 of {{ totalSteps }}</p>
 <h1 class="kt-step-title">Upload photos</h1>
-<p class="kt-step-subtitle">Select up to six photos. Drag and drop to reorder.</p>
+<app-photo-guideline class="kt-step-subtitle" />
 
 <app-photo-grid
   [photos]="photoIds()"
@@ -9,6 +9,7 @@
   (reordered)="store.update({ photos: $event })"
   (missing)="store.removePhoto($event)"
 />
+<p class="kt-fine-print">Drag and drop to reorder.</p>
 
 @if (failed()) {
   <p class="error" role="alert">

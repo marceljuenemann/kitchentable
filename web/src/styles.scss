@@ -550,6 +550,23 @@ mat-checkbox {
   }
 }
 
+// Applied via `matTooltipClass`, for a tooltip with a few sentences in it (the photo guideline's):
+// dark and rounded like the snackbar, and wider than Material's 200px.
+.kt-tooltip {
+  --mat-tooltip-container-color: var(--kt-ink);
+  --mat-tooltip-container-shape: 12px;
+  --mat-tooltip-supporting-text-color: oklch(0.995 0.004 95);
+  --mat-tooltip-supporting-text-font: var(--kt-font-sans);
+  --mat-tooltip-supporting-text-size: 14px;
+  --mat-tooltip-supporting-text-line-height: 1.45;
+
+  .mat-mdc-tooltip-surface {
+    max-width: 280px;
+    padding: 10px 14px;
+    box-shadow: var(--kt-shadow-lift);
+  }
+}
+
 // Applied via `panelClass` on MatSnackBar.open(): dark and rounded, above the main app's bottom
 // nav (and the Reach out bar on a profile), across the page's content like the cards.
 .kt-snackbar {
